@@ -1,0 +1,45 @@
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = PROJECT_ROOT / 'data'
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+import numpy as np 
+import pandas as pd
+
+np.random.seed(42)
+
+n = 1000
+
+study_hours = np.random.uniform(1, 10, n)
+attendance = np.random.uniform(50, 100, n)
+sleep_hours = np.random.uniform(4, 9, n)
+previous_score = np.random.uniform(40, 95, n)
+
+final_score = (
+    5 * study_hours
+    + 0.3 * attendance
+    + 2 * sleep_hours
+    + 0.5 * previous_score
+    + np.random.normal(0, 5, n)
+)
+
+final_score = np.clip(final_score, 0, 100)
+
+df = pd.DataFrame({
+    "StudyHours": study_hours,
+    "Attendance": attendance,
+    "SleepHours": sleep_hours,
+    "PreviousScore": previous_score,
+    "FinalScore": final_score
+})
+
+final_score = np.clip(final_score, 0, 100)
+
+df.to_csv(
+    DATA_DIR / "student_performance.csv",
+    index=False
+)
+
+print("Shape:", df.shape)
+print(df.head())

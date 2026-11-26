@@ -1,0 +1,156 @@
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent
+DATA_PATH = PROJECT_ROOT / "data" / "student_performance.csv"
+MODEL_DIR = PROJECT_ROOT / "models"
+MODEL_DIR.mkdir(parents=True, exist_ok=True)
+
+import pandas as pd
+import numpy as np
+import tensorflow as tf
+import joblib
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+# =========================
+# 1. Load Dataset
+# =========================
+
+df = pd.read_csv(DATA_PATH)
+
+X = df.drop("FinalScore", axis=1)
+y = df["FinalScore"]
+
+
+# =========================
+# 2. Train-Test Split
+# =========================
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+
+
+# =========================
+# 3. Scaling
+# =========================
+
+scaler = StandardScaler()
+
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+
+# =========================
+# 4. Improved ANN
+# =========================
+
+model = tf.keras.Sequential([
+
+    tf.keras.layers.Input(
+        shape=(X_train.shape[1],)
+    ),
+
+    tf.keras.layers.Dense(
+        128,
+        activation="relu"
+    ),
+
+    tf.keras.layers.Dropout(0.2),
+
+    tf.keras.layers.Dense(
+        64,
+        activation="relu"
+    ),
+
+    tf.keras.layers.Dropout(0.2),
+
+    tf.keras.layers.Dense(
+        32,
+        activation="relu"
+    ),
+
+    tf.keras.layers.Dense(
+        1
+    )
+])
+
+
+# =========================
+# 5. Compile
+# =========================
+
+model.compile(
+    optimizer=tf.keras.optimizers.Adam(
+        learning_rate=0.0005
+    ),
+    loss="mse",
+    metrics=["mae"]
+)
+
+
+# =========================
+# 6. Callbacks
+# =========================
+
+early_stopping = tf.keras.callbacks.EarlyStopping(
+    monitor="val_loss",
+    patience=15,
+    restore_best_weights=True
+)
+
+reduce_lr = tf.keras.callbacks.ReduceLROnPlateau(
+    monitor="val_loss",
+    factor=0.5,
+    patience=7,
+    min_lr=1e-6
+)
+
+
+# =========================
+# 7. Train
+# =========================
+
+history = model.fit(
+    X_train,
+    y_train,
+
+    epochs=200,
+
+    batch_size=32,
+
+    validation_split=0.2,
+
+    callbacks=[
+        early_stopping,
+        reduce_lr
+    ],
+
+    verbose=1
+)
+
+
+# =========================
+# 8. Save V2
+# =========================
+
+model.save(
+    str(MODEL_DIR / "student_ann_v2__lr=0.0005.keras")
+)
+
+joblib.dump(
+    scaler,
+    str(MODEL_DIR / "scaler_v2_lr=0.0005.pkl")
+)
+
+
+print("\nV2 MODEL SAVED!")
+
+print(
+    "Best Epoch:",
+    np.argmin(history.history["val_loss"]) + 1
+)

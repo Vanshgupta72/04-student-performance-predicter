@@ -1,0 +1,91 @@
+import numpy as np
+import pandas as pd
+import joblib
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+MODEL_DIR = PROJECT_ROOT / 'models'
+
+from tensorflow.keras.models import load_model
+
+
+# ============================================================
+# 1. LOAD SAVED MODEL
+# ============================================================
+
+model = load_model(MODEL_DIR / "student_ann_tuned.keras")
+
+# ============================================================
+# 2. LOAD SAVED SCALER
+# ============================================================
+
+scaler = joblib.load(MODEL_DIR / "scaler_tuned.pkl")
+
+# ============================================================
+# 3. NEW STUDENT DATA
+# ============================================================
+# Feature order MUST be exactly the same as training:
+#
+# StudyHours
+# Attendance
+# SleepHours
+# PreviousScore
+#
+# Here we are predicting for 4 students.
+
+student_data = np.array([
+    [7, 85, 7, 75],
+    [5, 72, 6, 60],
+    [9, 95, 8, 88],
+    [4, 65, 5, 55]
+])
+
+
+# ============================================================
+# 4. SCALE NEW DATA
+# ============================================================
+# IMPORTANT:
+# We use transform(), NOT fit_transform().
+#
+# The scaler already learned mean/std from training data.
+
+student_scaled = scaler.transform(student_data)
+
+
+# ============================================================
+# 5. MAKE PREDICTIONS
+# ============================================================
+
+predictions = model.predict(
+    student_scaled,
+    verbose=0
+)
+
+
+# ============================================================
+# 6. CONVERT PREDICTIONS INTO 1-D ARRAY
+# ============================================================
+
+predictions = predictions.flatten()
+
+
+# ============================================================
+# 7. CREATE RESULT TABLE
+# ============================================================
+
+result = pd.DataFrame({
+    "StudyHours": student_data[:, 0],
+    "Attendance": student_data[:, 1],
+    "SleepHours": student_data[:, 2],
+    "PreviousScore": student_data[:, 3],
+    "PredictedScore": predictions
+})
+
+
+# ============================================================
+# 8. DISPLAY RESULTS
+# ============================================================
+
+print("\n===== STUDENT SCORE PREDICTIONS =====\n")
+
+print(result.to_string(index=False))

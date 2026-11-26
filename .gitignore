@@ -1,0 +1,36 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+*.log
+models/*.joblib
+reports/*.png
+reports/*metrics.json
+# Original experiment weights and tuner checkpoints are kept under legacy/ for provenance.
+
+# Security and local environment
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Python environments and cache
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Node dependencies
+node_modules/
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
