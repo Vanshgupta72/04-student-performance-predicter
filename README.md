@@ -17,6 +17,21 @@ A reproducible tabular regression project that estimates a student's final score
 - Actual-vs-predicted evaluation plot.
 - Original Keras models, scalers, Keras Tuner trials and original scripts preserved in `legacy/`.
 
+## Machine-learning workflow
+
+```mermaid
+flowchart TD
+    A[Synthetic student performance CSV] --> B[Schema and value validation]
+    B --> C[Reproducible train / holdout split]
+    C --> D[Compare ExtraTrees, Random Forest, HistGradientBoosting]
+    D --> E[Select model by holdout MAE]
+    E --> F[Save model and metrics]
+    F --> G[CLI single-row or CSV batch prediction]
+    F --> H[Evaluation reports and plots]
+```
+
+The included dataset is synthetic and formula-generated. The workflow demonstrates reproducible model selection; it does not establish real-world student-performance validity.
+
 ## Project layout
 
 ```text
