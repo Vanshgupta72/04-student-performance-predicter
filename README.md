@@ -1,5 +1,7 @@
 # Student Performance Predictor
 
+[![CI](https://github.com/Vanshgupta72/04-student-performance-predicter/actions/workflows/ci.yml/badge.svg)](https://github.com/Vanshgupta72/04-student-performance-predicter/actions/workflows/ci.yml)
+
 A reproducible tabular regression project that estimates a student's final score from four inputs: study hours, attendance, sleep hours and previous score. The repository preserves the original ANN experiments and adds a tested, CPU-friendly scikit-learn baseline workflow.
 
 > **Important dataset limitation:** `data/student_performance.csv` is synthetic. It was generated from a hand-written formula with random noise and a score cap of 100. It is useful for learning regression workflows, not for claiming real-world student prediction accuracy or making decisions about actual students.
